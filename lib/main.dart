@@ -52,7 +52,7 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         title: const Text(
-          'ZN<span></span>DIGIT',
+          'ZNDIGIT',
           style: TextStyle(
             color: Color(0xFF1769AA),
             fontWeight: FontWeight.bold,
