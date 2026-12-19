@@ -14,6 +14,8 @@ const Color blue = Color(0xFF087BFF);
 const Color green = Color(0xFF19D58A);
 const Color muted = Color(0xFF9EB2C5);
 
+final supabase = Supabase.instance.client;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -24,8 +26,6 @@ Future<void> main() async {
 
   runApp(const ZNDIGITApp());
 }
-
-final supabase = Supabase.instance.client;
 
 class ZNDIGITApp extends StatelessWidget {
   const ZNDIGITApp({super.key});
@@ -51,7 +51,7 @@ class ZNDIGITApp extends StatelessWidget {
   }
 }
 
-// Vérifie automatiquement si un utilisateur est connecté.
+// AUTHENTIFICATION
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
@@ -61,19 +61,16 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<AuthState>(
       stream: supabase.auth.onAuthStateChange,
       builder: (context, snapshot) {
-        final session = supabase.auth.currentSession;
-
-        if (session != null) {
+        if (supabase.auth.currentSession != null) {
           return const HomePage();
         }
-
         return const LoginPage();
       },
     );
   }
 }
 
-// ÉCRAN DE CONNEXION ET D'INSCRIPTION
+// CONNEXION ET INSCRIPTION
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -103,10 +100,10 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void showMessage(String text) {
+  void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(text),
+        content: Text(message),
         backgroundColor: surface,
       ),
     );
@@ -122,7 +119,7 @@ class _LoginPageState extends State<LoginPage> {
       final password = passwordController.text;
 
       if (isRegister) {
-        await supabase.auth.signUp(
+        final response = await supabase.auth.signUp(
           email: email,
           password: password,
           data: {
@@ -133,13 +130,13 @@ class _LoginPageState extends State<LoginPage> {
 
         if (!mounted) return;
 
-        final session = supabase.auth.currentSession;
-
-        showMessage(
-          session == null
-              ? 'Compte créé. Vérifie ton e-mail pour confirmer ton inscription.'
-              : 'Bienvenue sur ZNDIGIT !',
-        );
+        if (response.session == null) {
+          showMessage(
+            'Compte créé ! Vérifie ton e-mail pour confirmer ton inscription.',
+          );
+        } else {
+          showMessage('Bienvenue sur ZNDIGIT !');
+        }
       } else {
         await supabase.auth.signInWithPassword(
           email: email,
@@ -153,10 +150,14 @@ class _LoginPageState extends State<LoginPage> {
       if (mounted) showMessage(e.message);
     } catch (e) {
       if (mounted) {
-        showMessage('Une erreur est survenue. Vérifie ta connexion.');
+        showMessage(
+          'Une erreur est survenue. Vérifie ta connexion.',
+        );
       }
     } finally {
-      if (mounted) setState(() => loading = false);
+      if (mounted) {
+        setState(() => loading = false);
+      }
     }
   }
 
@@ -256,7 +257,9 @@ class _LoginPageState extends State<LoginPage> {
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(
                         onPressed: () {
-                          setState(() => hidePassword = !hidePassword);
+                          setState(() {
+                            hidePassword = !hidePassword;
+                          });
                         },
                         icon: Icon(
                           hidePassword
@@ -293,11 +296,11 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                       child: loading
-                          ? const CircularProgressIndicator(
-                              color: bg,
-                            )
+                          ? const CircularProgressIndicator(color: bg)
                           : Text(
-                              isRegister ? 'CRÉER MON COMPTE' : 'SE CONNECTER',
+                              isRegister
+                                  ? 'CRÉER MON COMPTE'
+                                  : 'SE CONNECTER',
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
@@ -376,10 +379,10 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int selectedIndex = 0;
 
-  void showNotice(String text) {
+  void showNotice(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(text),
+        content: Text(message),
         backgroundColor: surface,
       ),
     );
@@ -429,11 +432,15 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           IconButton(
-            onPressed: () => showNotice('Recherche bientôt disponible.'),
+            onPressed: () {
+              showNotice('Recherche bientôt disponible.');
+            },
             icon: const Icon(Icons.search),
           ),
           IconButton(
-            onPressed: () => showNotice('Aucune notification.'),
+            onPressed: () {
+              showNotice('Aucune notification.');
+            },
             icon: const Icon(Icons.notifications_none),
           ),
         ],
@@ -701,6 +708,58 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 12),
             Text(
-              description,
+            description,
               textAlign: TextAlign.center,
-              style: const 
+              style: const TextStyle(color: muted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// LOGO ZN
+
+class ZNLogo extends StatelessWidget {
+  final double size;
+
+  const ZNLogo({
+    super.key,
+    this.size = 50,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          colors: [Color(0xFF087BFF), Color(0xFF19D58A)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: green.withOpacity(0.25),
+            blurRadius: 12,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: Center(
+        child: Text(
+          'ZN',
+          style: TextStyle(
+            fontSize: size * 0.38,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+            letterSpacing: -2,
+          ),
+        ),
+      ),
+    );
+  }
+}
