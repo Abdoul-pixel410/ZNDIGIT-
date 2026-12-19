@@ -45,15 +45,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int selectedIndex = 0;
 
-  final List<String> pages = [
-    'Accueil',
-    'Découvrir',
-    'Créer',
-    'Vidéos',
-    'Profil',
-  ];
-
-  void message(String text) {
+  void showNotice(String text) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(text),
@@ -95,15 +87,17 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           IconButton(
-            onPressed: () => message('Recherche bientôt disponible.'),
+            onPressed: () => showNotice('Recherche bientôt disponible.'),
             icon: const Icon(Icons.search, size: 28),
           ),
           IconButton(
-            onPressed: () => message('Aucune nouvelle notification.'),
+            onPressed: () =>
+                showNotice('Aucune nouvelle notification.'),
             icon: const Icon(Icons.notifications_none, size: 28),
           ),
         ],
       ),
+
       body: IndexedStack(
         index: selectedIndex,
         children: [
@@ -130,6 +124,7 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
+
       bottomNavigationBar: NavigationBar(
         backgroundColor: const Color(0xFF071521),
         indicatorColor: blue.withOpacity(0.22),
@@ -171,7 +166,6 @@ class _HomePageState extends State<HomePage> {
       children: [
         const SizedBox(height: 8),
 
-        // Barre de navigation secondaire
         SizedBox(
           height: 53,
           child: ListView(
@@ -189,7 +183,6 @@ class _HomePageState extends State<HomePage> {
 
         const Divider(color: Color(0xFF193247), height: 20),
 
-        // Stories
         SizedBox(
           height: 145,
           child: ListView(
@@ -208,7 +201,6 @@ class _HomePageState extends State<HomePage> {
 
         const Divider(color: Color(0xFF193247), height: 15),
 
-        // Publication officielle
         _postCard(
           name: 'ZNDIGIT Officiel',
           subtitle: '2 h · Public',
@@ -308,8 +300,7 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
-          if (own)
-            const SizedBox(height: 2),
+          const SizedBox(height: 5),
           Text(
             name,
             maxLines: 1,
@@ -399,7 +390,8 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     IconButton(
-                      onPressed: () => message('Options de publication.'),
+                      onPressed: () =>
+                          showNotice('Options de publication.'),
                       icon: const Icon(Icons.more_horiz),
                     ),
                   ],
@@ -417,7 +409,6 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
 
-              // Visuel de la publication
               Container(
                 height: 190,
                 width: double.infinity,
@@ -475,10 +466,21 @@ class _HomePageState extends State<HomePage> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.thumb_up, color: blue, size: 17),
-                    const Icon(Icons.favorite, color: Colors.red, size: 17),
+                    const Icon(
+                      Icons.thumb_up,
+                      color: blue,
+                      size: 17,
+                    ),
+                    const Icon(
+                      Icons.favorite,
+                      color: Colors.red,
+                      size: 17,
+                    ),
                     const SizedBox(width: 5),
-                    Text(likes, style: const TextStyle(fontSize: 12)),
+                    Text(
+                      likes,
+                      style: const TextStyle(fontSize: 12),
+                    ),
                     const Spacer(),
                     Flexible(
                       child: Text(
@@ -518,7 +520,9 @@ class _HomePageState extends State<HomePage> {
                         refresh(() => liked = !liked);
                       },
                       icon: Icon(
-                        liked ? Icons.thumb_up : Icons.thumb_up_outlined,
+                        liked
+                            ? Icons.thumb_up
+                            : Icons.thumb_up_outlined,
                         color: liked ? blue : muted,
                         size: 19,
                       ),
@@ -533,8 +537,9 @@ class _HomePageState extends State<HomePage> {
                   ),
                   Expanded(
                     child: TextButton.icon(
-                      onPressed: () =>
-                          message('Commentaires bientôt disponibles.'),
+                      onPressed: () => showNotice(
+                        'Commentaires bientôt disponibles.',
+                      ),
                       icon: const Icon(
                         Icons.chat_bubble_outline,
                         color: muted,
@@ -542,13 +547,17 @@ class _HomePageState extends State<HomePage> {
                       ),
                       label: const Text(
                         'Commenter',
-                        style: TextStyle(color: muted, fontSize: 12),
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ),
                   Expanded(
                     child: TextButton.icon(
-                      onPressed: () => message('Partage bientôt disponible.'),
+                      onPressed: () =>
+                          showNotice('Partage bientôt disponible.'),
                       icon: const Icon(
                         Icons.share_outlined,
                         color: muted,
@@ -556,7 +565,10 @@ class _HomePageState extends State<HomePage> {
                       ),
                       label: const Text(
                         'Partager',
-                        style: TextStyle(color: muted, fontSize: 12),
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ),
@@ -619,9 +631,16 @@ class ZNLogo extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         gradient: const LinearGradient(
-          colors: [Color(0xFF087BFF), Color(0xFF0A263B), green],
+          colors: [
+            Color(0xFF087BFF),
+            Color(0xFF0A263B),
+            green,
+          ],
         ),
-        border: Border.all(color: green, width: 1.2),
+        border: Border.all(
+          color: green,
+          width: 1.2,
+        ),
       ),
       child: const Text(
         'ZN',
