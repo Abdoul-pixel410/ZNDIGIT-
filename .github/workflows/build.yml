@@ -1,3 +1,4 @@
+
 name: ZNDIGIT Android APK
 
 on:
@@ -27,18 +28,19 @@ jobs:
       - name: Verifier Flutter
         run: flutter --version
 
-      - name: Generer Android
-        run: flutter create --platforms=android --org org.elkingabdoul .
-
       - name: Installer les dependances
         run: flutter pub get
+
+      - name: Generer les icones Android
+        run: dart run flutter_launcher_icons
 
       - name: Compiler APK Android
         run: flutter build apk --release
 
-      - name: Publier APK
+      - name: Publier le fichier APK
         uses: actions/upload-artifact@v4
         with:
           name: ZNDIGIT-Android
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+          
