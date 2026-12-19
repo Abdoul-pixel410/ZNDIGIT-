@@ -1,0 +1,43 @@
+
+name: ZNDIGIT Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ZNDIGIT APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Verifier Flutter
+        run: flutter --version
+
+      - name: Installer les dependances
+        run: flutter pub get
+
+      - name: Compiler APK Android
+        run: flutter build apk --release
+
+      - name: Publier le fichier APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZNDIGIT-Android
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          
