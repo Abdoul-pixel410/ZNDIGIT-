@@ -28,6 +28,11 @@ jobs:
       - name: Verifier Flutter
         run: flutter --version
 
+      - name: Reconstruire les fichiers Android
+        run: |
+          rm -rf android
+          flutter create --platforms=android --org org.elkingabdoul --project-name zndigit .
+
       - name: Installer les dependances
         run: flutter pub get
 
