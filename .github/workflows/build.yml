@@ -24,10 +24,9 @@ jobs:
         with:
           channel: stable
           cache: true
-
+          
       - name: Verifier Flutter
         run: flutter --version
-
       - name: Installer les dependances
         run: flutter pub get
 
