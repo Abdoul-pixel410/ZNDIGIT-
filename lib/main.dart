@@ -101,12 +101,35 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
+  if (!mounted) return;
+
+  showDialog(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
         backgroundColor: surface,
-      ),
-    );
+        title: const Text(
+          'ZNDIGIT',
+          style: TextStyle(color: green),
+        ),
+        content: Text(
+          message,
+          style: const TextStyle(color: Colors.white),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+            },
+            child: const Text(
+              'OK',
+              style: TextStyle(color: green),
+            ),
+          ),
+        ],
+      );
+    },
+  );
   }
 
   Future<void> submit() async {
