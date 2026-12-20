@@ -1,4 +1,6 @@
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -14,15 +16,38 @@ const Color blue = Color(0xFF087BFF);
 const Color green = Color(0xFF19D58A);
 const Color muted = Color(0xFF9EB2C5);
 
-final supabase = Supabase.instance.client;
+late final SupabaseClient supabase;
+
+String networkDiagnostic = 'Test réseau en cours...';
+
+Future<void> testNetwork() async {
+  try {
+    final result = await InternetAddress.lookup(
+      'mpmdgidccdoxgpzeejfq.supabase.co',
+    );
+
+    networkDiagnostic = result.isNotEmpty
+        ? 'DNS OK : ${result.map((e) => e.address).join(', ')}'
+        : 'DNS : aucune adresse trouvée';
+
+    debugPrint(networkDiagnostic);
+  } catch (e) {
+    networkDiagnostic = 'DNS ERROR : $e';
+    debugPrint(networkDiagnostic);
+  }
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await testNetwork();
 
   await Supabase.initialize(
     url: supabaseUrl,
     anonKey: supabaseKey,
   );
+
+  supabase = Supabase.instance.client;
 
   runApp(const ZNDIGITApp());
 }
@@ -101,35 +126,33 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void showMessage(String message) {
-  if (!mounted) return;
+    if (!mounted) return;
 
-  showDialog(
-    context: context,
-    builder: (dialogContext) {
-      return AlertDialog(
-        backgroundColor: surface,
-        title: const Text(
-          'ZNDIGIT',
-          style: TextStyle(color: green),
-        ),
-        content: Text(
-          message,
-          style: const TextStyle(color: Colors.white),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-            },
-            child: const Text(
-              'OK',
-              style: TextStyle(color: green),
-            ),
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: surface,
+          title: const Text(
+            'ZNDIGIT',
+            style: TextStyle(color: green),
           ),
-        ],
-      );
-    },
-  );
+          content: Text(
+            message,
+            style: const TextStyle(color: Colors.white),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text(
+                'OK',
+                style: TextStyle(color: green),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> submit() async {
@@ -173,9 +196,7 @@ class _LoginPageState extends State<LoginPage> {
       if (mounted) showMessage(e.message);
     } catch (e) {
       if (mounted) {
-        showMessage(
-          'Une erreur est survenue. Vérifie ta connexion.',
-        );
+        showMessage('Erreur technique : $e');
       }
     } finally {
       if (mounted) {
@@ -197,7 +218,6 @@ class _LoginPageState extends State<LoginPage> {
                 children: [
                   const ZNLogo(size: 85),
                   const SizedBox(height: 15),
-
                   const Text(
                     'ZNDIGIT',
                     style: TextStyle(
@@ -206,9 +226,7 @@ class _LoginPageState extends State<LoginPage> {
                       letterSpacing: 2,
                     ),
                   ),
-
                   const SizedBox(height: 8),
-
                   const Text(
                     'Le Réseau Social de Demain',
                     style: TextStyle(
@@ -216,26 +234,19 @@ class _LoginPageState extends State<LoginPage> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-
                   const SizedBox(height: 8),
-
                   const Text(
                     'Rapide • Efficace • Sécurisé',
                     style: TextStyle(color: muted),
                   ),
-
                   const SizedBox(height: 35),
-
                   Text(
-                    isRegister
-                        ? 'Créer ton compte'
-                        : 'Bienvenue !',
+                    isRegister ? 'Créer ton compte' : 'Bienvenue !',
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-
                   const SizedBox(height: 22),
 
                   if (isRegister) ...[
@@ -245,7 +256,6 @@ class _LoginPageState extends State<LoginPage> {
                       icon: Icons.person_outline,
                     ),
                     const SizedBox(height: 14),
-
                     _field(
                       controller: usernameController,
                       label: 'Pseudo',
@@ -568,7 +578,6 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         const SizedBox(height: 20),
-
         SizedBox(
           height: 120,
           child: ListView(
@@ -583,7 +592,6 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
         ),
-
         _postCard(
           'ZNDIGIT Officiel',
           'Bienvenue sur ZNDIGIT ! 🚀\nUn réseau social moderne pour une Afrique connectée et unie.',
@@ -695,7 +703,7 @@ class _HomePageState extends State<HomePage> {
           ),
           const Padding(
             padding: EdgeInsets.all(12),
-            child: Row(
+                  child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 Icon(Icons.thumb_up_outlined, color: blue),
@@ -731,7 +739,7 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 12),
             Text(
-            description,
+              description,
               textAlign: TextAlign.center,
               style: const TextStyle(color: muted),
             ),
@@ -785,4 +793,4 @@ class ZNLogo extends StatelessWidget {
       ),
     );
   }
-}
+    
