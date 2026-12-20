@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -12,6 +13,54 @@ const Color surface = Color(0xFF0C2030);
 const Color blue = Color(0xFF087BFF);
 const Color green = Color(0xFF19D58A);
 const Color muted = Color(0xFF9EB2C5);
+
+// --------------------------------------------------
+// LOGO ZNDIGIT
+// --------------------------------------------------
+
+class ZNLogo extends StatelessWidget {
+  final double size;
+
+  const ZNLogo({super.key, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          colors: [blue, green],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: blue.withOpacity(0.3),
+            blurRadius: 15,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: Center(
+        child: Text(
+          'ZN',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: size * 0.36,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -1,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// --------------------------------------------------
+// INITIALISATION
+// --------------------------------------------------
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,7 +86,7 @@ class ZNDIGITApp extends StatelessWidget {
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: bg,
-        colorScheme: ColorScheme.dark(
+        colorScheme: const ColorScheme.dark(
           primary: blue,
           secondary: green,
           surface: surface,
@@ -72,6 +121,10 @@ class AuthGate extends StatelessWidget {
     );
   }
 }
+
+// --------------------------------------------------
+// CONNEXION
+// --------------------------------------------------
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -150,7 +203,6 @@ class _LoginPageState extends State<LoginPage> {
                   style: TextStyle(color: muted),
                 ),
                 const SizedBox(height: 40),
-
                 const Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
@@ -162,7 +214,6 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 const SizedBox(height: 20),
-
                 appInput(
                   controller: emailController,
                   label: 'Adresse e-mail',
@@ -170,7 +221,6 @@ class _LoginPageState extends State<LoginPage> {
                   keyboardType: TextInputType.emailAddress,
                 ),
                 const SizedBox(height: 15),
-
                 TextField(
                   controller: passwordController,
                   obscureText: hidePassword,
@@ -198,13 +248,11 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 const SizedBox(height: 25),
-
                 primaryButton(
                   text: 'Se connecter',
                   loading: loading,
                   onPressed: login,
                 ),
-
                 const SizedBox(height: 20),
                 const Text(
                   'Tu n’as pas encore de compte ?',
@@ -335,21 +383,18 @@ class _RegisterPageState extends State<RegisterPage> {
             children: [
               const ZNLogo(size: 75),
               const SizedBox(height: 25),
-
               appInput(
                 controller: nameController,
                 label: 'Nom complet',
                 icon: Icons.person_outline,
               ),
               const SizedBox(height: 15),
-
               appInput(
                 controller: usernameController,
                 label: 'Nom d’utilisateur',
                 icon: Icons.alternate_email,
               ),
               const SizedBox(height: 15),
-
               appInput(
                 controller: emailController,
                 label: 'Adresse e-mail',
@@ -357,7 +402,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 15),
-
               TextField(
                 controller: passwordController,
                 obscureText: hidePassword,
@@ -385,7 +429,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
               ),
               const SizedBox(height: 25),
-
               primaryButton(
                 text: 'Créer mon compte',
                 loading: loading,
@@ -450,7 +493,10 @@ class _HomePageState extends State<HomePage> {
         actions: [
           IconButton(
             onPressed: () {
-              showMessage(context, 'Notifications bientôt disponibles.');
+              showMessage(
+                context,
+                'Notifications bientôt disponibles.',
+              );
             },
             icon: const Icon(Icons.notifications_none),
           ),
@@ -494,6 +540,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
+
 // --------------------------------------------------
 // FIL D'ACTUALITE
 // --------------------------------------------------
@@ -521,8 +568,6 @@ class FeedPage extends StatelessWidget {
           style: TextStyle(color: muted),
         ),
         const SizedBox(height: 20),
-
-        // STORIES
         const Text(
           'Stories',
           style: TextStyle(
@@ -531,7 +576,6 @@ class FeedPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-
         SizedBox(
           height: 95,
           child: ListView(
@@ -545,10 +589,7 @@ class FeedPage extends StatelessWidget {
             ],
           ),
         ),
-
         const SizedBox(height: 20),
-
-        // ZONE DE PUBLICATION
         Container(
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
@@ -590,9 +631,7 @@ class FeedPage extends StatelessWidget {
             ],
           ),
         ),
-
         const SizedBox(height: 20),
-
         const Text(
           'Publications',
           style: TextStyle(
@@ -601,7 +640,6 @@ class FeedPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-
         postCard(
           name: 'Communauté ZNDIGIT',
           username: '@zndigit',
@@ -609,7 +647,6 @@ class FeedPage extends StatelessWidget {
               'Bienvenue sur ZNDIGIT, le réseau social de demain !',
           icon: Icons.public,
         ),
-
         postCard(
           name: 'ZNDIGIT',
           username: '@officiel',
@@ -642,7 +679,6 @@ class DiscoverPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-
         TextField(
           decoration: InputDecoration(
             hintText: 'Rechercher des personnes...',
@@ -655,9 +691,7 @@ class DiscoverPage extends StatelessWidget {
             ),
           ),
         ),
-
         const SizedBox(height: 25),
-
         const Text(
           'Catégories',
           style: TextStyle(
@@ -665,19 +699,9 @@ class DiscoverPage extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 15),
-
-        categoryTile(
-          'Artistes',
-          Icons.music_note,
-          blue,
-        ),
-        categoryTile(
-          'Entreprises',
-          Icons.business,
-          green,
-        ),
+        categoryTile('Artistes', Icons.music_note, blue),
+        categoryTile('Entreprises', Icons.business, green),
         categoryTile(
           'Créateurs',
           Icons.video_camera_front,
@@ -800,7 +824,10 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = supabase.auth.currentUser;
     final metadata = user?.userMetadata ?? {};
-    final name = metadata['full_name']?.toString() ?? 'Utilisateur';
+
+    final name =
+        metadata['full_name']?.toString() ?? 'Utilisateur';
+
     final username =
         metadata['username']?.toString() ?? 'zndigit_user';
 
@@ -811,7 +838,6 @@ class ProfilePage extends StatelessWidget {
           child: ZNLogo(size: 90),
         ),
         const SizedBox(height: 18),
-
         Center(
           child: Text(
             name,
@@ -821,25 +847,20 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
         ),
-
         Center(
           child: Text(
             '@$username',
             style: const TextStyle(color: muted),
           ),
         ),
-
         const SizedBox(height: 10),
-
         Center(
           child: Text(
             user?.email ?? '',
             style: const TextStyle(color: muted),
           ),
         ),
-
         const SizedBox(height: 25),
-
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
@@ -848,29 +869,23 @@ class ProfilePage extends StatelessWidget {
             profileStat('0', 'Abonnements'),
           ],
         ),
-
         const SizedBox(height: 30),
-
         profileMenu(
           Icons.person_outline,
           'Modifier mon profil',
           context,
         ),
-
         profileMenu(
           Icons.settings_outlined,
           'Paramètres',
           context,
         ),
-
         profileMenu(
           Icons.help_outline,
           'Aide et assistance',
           context,
         ),
-
         const SizedBox(height: 15),
-
         primaryButton(
           text: 'Se déconnecter',
           loading: false,
@@ -879,6 +894,34 @@ class ProfilePage extends StatelessWidget {
       ],
     );
   }
+}
+
+// --------------------------------------------------
+// STATISTIQUES DU PROFIL
+// --------------------------------------------------
+
+Widget profileStat(String value, String label) {
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        value,
+        style: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        label,
+        style: const TextStyle(
+          fontSize: 12,
+          color: muted,
+        ),
+      ),
+    ],
+  );
 }
 
 // --------------------------------------------------
@@ -918,6 +961,10 @@ Widget storyItem(String title, Color color) {
     ),
   );
 }
+
+// --------------------------------------------------
+// CARTE PUBLICATION
+// --------------------------------------------------
 
 Widget postCard({
   required String name,
@@ -979,6 +1026,10 @@ Widget postCard({
   );
 }
 
+// --------------------------------------------------
+// CATEGORIES
+// --------------------------------------------------
+
 Widget categoryTile(
   String title,
   IconData icon,
@@ -1011,6 +1062,10 @@ Widget categoryTile(
     ),
   );
 }
+
+// --------------------------------------------------
+// VIDEOS
+// --------------------------------------------------
 
 Widget videoPlaceholder(
   String title,
@@ -1046,6 +1101,10 @@ Widget videoPlaceholder(
   );
 }
 
+// --------------------------------------------------
+// MENU PROFIL
+// --------------------------------------------------
+
 Widget profileMenu(
   IconData icon,
   String title,
@@ -1068,6 +1127,10 @@ Widget profileMenu(
   );
 }
 
+// --------------------------------------------------
+// CHAMPS DE SAISIE
+// --------------------------------------------------
+
 Widget appInput({
   required TextEditingController controller,
   required String label,
@@ -1089,6 +1152,10 @@ Widget appInput({
     ),
   );
 }
+
+// --------------------------------------------------
+// BOUTON PRINCIPAL
+// --------------------------------------------------
 
 Widget primaryButton({
   required String text,
@@ -1122,6 +1189,10 @@ Widget primaryButton({
   );
 }
 
+// --------------------------------------------------
+// MESSAGES
+// --------------------------------------------------
+
 void showMessage(
   BuildContext context,
   String message,
@@ -1154,4 +1225,3 @@ void showMessage(
     },
   );
 }
-
