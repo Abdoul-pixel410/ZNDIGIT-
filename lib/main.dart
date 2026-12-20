@@ -1126,81 +1126,32 @@ void showMessage(
   BuildContext context,
   String message,
 ) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(message),
-      backgroundColor: surface,
-    ),
-  );
-}
-
-Widget profileStat(String value, String label) {
-  return Column(
-    children: [
-      Text(
-        value,
-        style: const TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
+  showDialog(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        backgroundColor: surface,
+        title: const Text(
+          'Information ZNDIGIT',
+          style: TextStyle(color: green),
         ),
-      ),
-      Text(
-        label,
-        style: const TextStyle(
-          color: muted,
-          fontSize: 12,
+        content: SelectableText(
+          message,
+          style: const TextStyle(color: Colors.white),
         ),
-      ),
-    ],
-  );
-}
-
-// --------------------------------------------------
-// LOGO ZN
-// --------------------------------------------------
-
-class ZNLogo extends StatelessWidget {
-  final double size;
-
-  const ZNLogo({
-    super.key,
-    this.size = 50,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFF087BFF),
-            Color(0xFF19D58A),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: green.withOpacity(0.25),
-            blurRadius: 12,
-            spreadRadius: 2,
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+            },
+            child: const Text(
+              'Fermer',
+              style: TextStyle(color: green),
+            ),
           ),
         ],
-      ),
-      child: Center(
-        child: Text(
-          'ZN',
-          style: TextStyle(
-            fontSize: size * 0.38,
-            fontWeight: FontWeight.w900,
-            color: Colors.white,
-            letterSpacing: -2,
-          ),
-        ),
-      ),
-    );
-  }
+      );
+    },
+  );
 }
+
