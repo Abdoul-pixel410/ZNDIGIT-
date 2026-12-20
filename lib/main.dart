@@ -840,7 +840,7 @@ class ProfilePage extends StatelessWidget {
 
         const SizedBox(height: 25),
 
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             profileStat('0', 'Publications'),
