@@ -793,4 +793,48 @@ class ZNLogo extends StatelessWidget {
       ),
     );
   }
+// LOGO ZN
+
+class ZNLogo extends StatelessWidget {
+  final double size;
+
+  const ZNLogo({
+    super.key,
+    this.size = 50,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          colors: [Color(0xFF087BFF), Color(0xFF19D58A)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: green.withOpacity(0.25),
+            blurRadius: 12,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: Center(
+        child: Text(
+          'ZN',
+          style: TextStyle(
+            fontSize: size * 0.38,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+            letterSpacing: -2,
+          ),
+        ),
+      ),
+    );
+  }
+}
     
