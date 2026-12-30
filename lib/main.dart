@@ -935,8 +935,8 @@ class ProfilePage extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       children: [
         const Center(
-          child: ZNLogo(size: 90),
-        ),
+  child: ZNLogo(size: 90),
+),
         const SizedBox(height: 18),
         Center(
           child: Text(
