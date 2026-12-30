@@ -302,7 +302,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final passwordController = TextEditingController();
 
   bool loading = false;
-  bool hidePassword = true;
+  bool obscurePassword = true;
 
   @override
   void dispose() {
@@ -317,13 +317,18 @@ class _RegisterPageState extends State<RegisterPage> {
     final name = nameController.text.trim();
     final username = usernameController.text.trim();
     final email = emailController.text.trim();
-    final password = passwordController.text.trim();
+    final password = passwordController.text;
 
     if (name.isEmpty ||
         username.isEmpty ||
         email.isEmpty ||
         password.isEmpty) {
       showMessage(context, 'Remplis tous les champs.');
+      return;
+    }
+
+    if (!email.contains('@') || !email.contains('.')) {
+      showMessage(context, 'Adresse e-mail invalide.');
       return;
     }
 
@@ -338,7 +343,7 @@ class _RegisterPageState extends State<RegisterPage> {
     setState(() => loading = true);
 
     try {
-      await supabase.auth.signUp(
+      final response = await supabase.auth.signUp(
         email: email,
         password: password,
         data: {
@@ -347,21 +352,68 @@ class _RegisterPageState extends State<RegisterPage> {
         },
       );
 
-      if (mounted) {
+      if (!mounted) return;
+
+      if (response.user == null) {
         showMessage(
           context,
-          'Inscription envoyée. Vérifie ton adresse e-mail si une confirmation est demandée.',
+          'Supabase n’a pas confirmé la création du compte. Réessaie.',
         );
+        return;
+      }
+
+      final confirmationRequired = response.session == null;
+
+      await showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          return AlertDialog(
+            backgroundColor: surface,
+            title: const Text(
+              'Bienvenue sur ZNDIGIT !',
+              style: TextStyle(color: green),
+            ),
+            content: Text(
+              confirmationRequired
+                  ? 'Ton compte a été créé. Vérifie ta boîte e-mail et confirme ton adresse avant de te connecter.'
+                  : 'Ton compte a été créé avec succès. Tu peux commencer à utiliser ZNDIGIT.',
+              style: const TextStyle(color: Colors.white),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                },
+                child: const Text(
+                  'Continuer',
+                  style: TextStyle(color: green),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+
+      if (!mounted) return;
+
+      if (confirmationRequired) {
         Navigator.pop(context);
       }
-    } on AuthException catch (e) {
-      if (mounted) {
-        showMessage(context, e.message);
-      }
-    } catch (e) {
-      if (mounted) {
-        showMessage(context, 'Erreur lors de l’inscription : $e');
-      }
+    } on AuthException catch (error) {
+      if (!mounted) return;
+
+      showMessage(
+        context,
+        'Erreur Supabase : ${error.message}',
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      showMessage(
+        context,
+        'Une erreur est survenue : $error',
+      );
     } finally {
       if (mounted) {
         setState(() => loading = false);
@@ -372,53 +424,85 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
         title: const Text('Créer un compte'),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(25),
+          padding: const EdgeInsets.all(22),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const ZNLogo(size: 75),
               const SizedBox(height: 25),
+
+              const Center(child: ZNLogo()),
+
+              const SizedBox(height: 25),
+
+              const Text(
+                'Rejoins ZNDIGIT',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                'Crée ton compte et découvre ton réseau social.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: muted),
+              ),
+
+              const SizedBox(height: 30),
+
               appInput(
                 controller: nameController,
                 label: 'Nom complet',
                 icon: Icons.person_outline,
               ),
+
               const SizedBox(height: 15),
+
               appInput(
                 controller: usernameController,
                 label: 'Nom d’utilisateur',
                 icon: Icons.alternate_email,
               ),
+
               const SizedBox(height: 15),
+
               appInput(
                 controller: emailController,
                 label: 'Adresse e-mail',
                 icon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
               ),
+
               const SizedBox(height: 15),
+
               TextField(
                 controller: passwordController,
-                obscureText: hidePassword,
+                obscureText: obscurePassword,
                 decoration: InputDecoration(
                   labelText: 'Mot de passe',
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
+                    icon: Icon(
+                      obscurePassword
+                          ? Icons.visibility
+                          : Icons.visibility_off,
+                    ),
                     onPressed: () {
                       setState(() {
-                        hidePassword = !hidePassword;
+                        obscurePassword = !obscurePassword;
                       });
                     },
-                    icon: Icon(
-                      hidePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
                   ),
                   filled: true,
                   fillColor: surface,
@@ -428,11 +512,25 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 25),
+
               primaryButton(
                 text: 'Créer mon compte',
                 loading: loading,
                 onPressed: register,
+              ),
+
+              const SizedBox(height: 20),
+
+              TextButton(
+                onPressed: loading
+                    ? null
+                    : () => Navigator.pop(context),
+                child: const Text(
+                  'J’ai déjà un compte : Se connecter',
+                  style: TextStyle(color: green),
+                ),
               ),
             ],
           ),
@@ -441,6 +539,8 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 }
+
+
 
 // --------------------------------------------------
 // PAGE PRINCIPALE
